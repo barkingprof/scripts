@@ -1,0 +1,33 @@
+#!/bin/bash
+
+CLAUDE_DIR="$HOME/.claude"
+CONFIG_NAME="${1:-minimax}"
+
+# 根据参数选择配置文件
+case "$CONFIG_NAME" in
+    glm)
+        CONFIG_FILE="$CLAUDE_DIR/glm.json"
+        ;;
+    minimax)
+        CONFIG_FILE="$CLAUDE_DIR/minimax.json"
+        ;;
+    *)
+        if [ -f "$CLAUDE_DIR/$CONFIG_NAME.json" ]; then
+            CONFIG_FILE="$CLAUDE_DIR/$CONFIG_NAME.json"
+        else
+            echo "错误: 配置文件 $CLAUDE_DIR/$CONFIG_NAME.json 不存在"
+            echo "可用配置: glm, minimax"
+            exit 1
+        fi
+        ;;
+esac
+
+# 显示配置信息
+MODEL=$(jq -r '.env.ANTHROPIC_MODEL' "$CONFIG_FILE")
+echo "已加载 $CONFIG_NAME 配置:"
+echo "  模型: $MODEL"
+echo ""
+echo "启动 claude..."
+
+# 使用 --settings 参数指定配置文件
+exec claude --settings "$CONFIG_FILE"
